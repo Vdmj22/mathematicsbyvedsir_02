@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admission & Fee Payment | Mathematics by Ved Sir</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen font-sans py-6 px-4">
+
+  <main class="max-w-4xl mx-auto">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <!-- Header -->
+      <div id="pageHeader" class="px-6 py-5 text-white bg-indigo-700">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs uppercase tracking-wider opacity-85 font-semibold">Mathematics by Ved Sir • Admission Form</p>
+            <h1 id="pageTitle" class="text-2xl font-bold mt-0.5">Class 12th – Core Mathematics (041)</h1>
+          </div>
+          <span id="offerBadge" class="hidden bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-full">
+            Approved Custom Offer
+          </span>
+        </div>
+      </div>
+
+      <form id="admissionForm" class="p-6 grid grid-cols-1 md:grid-cols-5 gap-6">
+        <!-- Left Form Column -->
+        <div class="md:col-span-3 space-y-5">
+          <!-- Custom Offer Banner -->
+          <div id="customOfferBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-sm text-amber-950">
+            <div class="font-bold flex items-center justify-between gap-2">
+              <span id="customOfferTitle">Approved Custom Fee Offer</span>
+              <span id="customOfferAmt" class="text-base shrink-0">₹0</span>
+            </div>
+            <p class="text-xs text-amber-800 mt-1">This link has locked your agreed fee. Complete the details and payment below to confirm admission.</p>
+          </div>
+
+          <!-- Student Details -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="pStudentName" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Student Name</label>
+              <input id="pStudentName" type="text" required placeholder="Full Name" oninput="refreshQR()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <div>
+              <label for="pPhone" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Parent WhatsApp No.</label>
+              <input id="pPhone" type="tel" required pattern="[0-9]{10}" placeholder="10-digit mobile number" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+          </div>
+
+          <!-- STANDARD JOINING MONTH PLAN -->
+          <div id="standardPlanBox" class="hidden space-y-4">
+            <div>
+              <label for="joiningMonth" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Joining Month (One-Time Fee Structure)</label>
+              <select id="joiningMonth" onchange="recalcStandardFee()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option value="36000|10 months|Full live batch, printed notes & tests">April – ₹36,000 (10% off full session)</option>
+                <option value="32400|9 months|Live batch + Ch.1 recap">May – ₹32,400</option>
+                <option value="28800|8 months|Live batch + recorded backup">June – ₹28,800</option>
+                <option value="25200|7 months|Live batch + recorded backup + doubts">July – ₹25,200</option>
+                <option value="22000|6 months|Live batch + recorded backlog + tests">August – ₹22,000</option>
+                <option value="18500|5 months|Live batch + backlog + revision">September – ₹18,500</option>
+                <option value="15000|4 months|Fast-Track + recorded + pre-boards">October – ₹15,000 (Flat Pack)</option>
+                <option value="11500|3 months|Revision crash track + mock papers">November – ₹11,500 (Flat Pack)</option>
+              </select>
+              <p id="monthInfo" class="text-xs text-slate-500 mt-1">10 months • Full live batch, printed notes & tests</p>
+            </div>
+
+            <!-- Class 11 Optional Recovery Add-on -->
+            <div id="c11RecoveryBox" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex items-start gap-3">
+              <input id="recoveryToggle" type="checkbox" onchange="recalcStandardFee()" class="mt-1 h-4 w-4 accent-indigo-600 cursor-pointer" />
+              <label for="recoveryToggle" class="text-xs text-indigo-950 cursor-pointer">
+                <span class="font-bold block">Add Grade 11 Weekend Live Recovery Pack (+₹4,500 one-time)</span>
+                Recommended for mid-session joiners who want live catch-up classes for missed earlier chapters in addition to recorded videos.
+              </label>
+            </div>
+          </div>
+
+          <!-- TIERED CHAPTER SELECTOR -->
+          <div id="chapterSelectBox" class="hidden border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+            <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+              <div>
+                <h3 id="chapterBoxTitle" class="text-xs font-bold uppercase tracking-wider">Select Chapters You Need</h3>
+                <p class="text-[11px] opacity-85">Short / Standard / Heavy chapter pricing</p>
+              </div>
+              <span id="chapterCountBadge" class="bg-white text-slate-900 text-xs font-bold px-2.5 py-0.5 rounded-full">0 Selected</span>
+            </div>
+
+            <div class="px-3.5 py-2 bg-white border-b border-slate-200 flex flex-wrap gap-3 text-[11px] font-medium">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Short: <strong id="legR1">₹1,200</strong></span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Standard: <strong id="legR2">₹1,800</strong></span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Heavy: <strong id="legR3">₹2,500</strong></span>
+            </div>
+
+            <div id="chapterListGrid" class="p-3 grid grid-cols-1 gap-2 max-h-72 overflow-y-auto"></div>
+
+            <div class="bg-white px-4 py-2 border-t border-slate-200 flex items-center justify-between text-xs">
+              <button type="button" onclick="selectAllChapters(true)" class="text-indigo-700 font-semibold hover:underline cursor-pointer">Select All</button>
+              <button type="button" onclick="selectAllChapters(false)" class="text-slate-600 font-semibold hover:underline cursor-pointer">Clear All</button>
+            </div>
+          </div>
+
+          <!-- Policy Box -->
+          <div class="border border-slate-200 rounded-xl p-3 text-xs text-slate-600 bg-slate-50 space-y-1">
+            <p class="font-bold text-slate-800">Mid-Session Enrollment & Exit Policy</p>
+            <p>• Previously completed chapters are covered via recorded lectures, printed notes, weekly doubt slots, and exam revision cycle.</p>
+            <p>• Chapter-pack admissions cover only the selected chapters.</p>
+            <p>• Written exit requests qualify for unused full-month balance refund minus disclosed material/registration cost, processed within 10–15 days.</p>
+          </div>
+
+          <!-- UTR & Screenshot Upload -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="pUtr" class="block text-xs font-semibold uppercase text-slate-500 mb-1">12-Digit UPI UTR / Ref ID</label>
+              <input id="pUtr" type="text" required placeholder="e.g., 435612345678" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <div>
+              <label for="pFile" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Payment Screenshot (Max 5 MB)</label>
+              <input id="pFile" type="file" accept="image/*" required onchange="handleScreenshot(this)" class="w-full text-xs text-slate-600 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:font-semibold" />
+            </div>
+          </div>
+          <img id="pPreviewImg" class="hidden w-24 h-24 object-cover rounded-lg border border-slate-200" alt="Screenshot Preview" />
+
+          <!-- Mandatory Policy Checkbox -->
+          <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <input id="policyCheck" type="checkbox" onchange="toggleSubmitBtn()" class="mt-0.5 h-4 w-4 accent-slate-900 cursor-pointer" />
+            <span>I agree to the <strong>Batch, Fee, Chapter Coverage & Pro-Rata Exit Policy</strong> of Mathematics by Ved Sir.</span>
+          </label>
+
+          <button id="submitBtn" type="submit" disabled class="w-full py-3 rounded-xl font-bold text-white bg-slate-400 cursor-not-allowed transition">
+            Submit Admission & Payment Details
+          </button>
+
+          <div id="statusBox" class="hidden text-xs p-3.5 rounded-xl font-medium"></div>
+        </div>
+
+        <!-- Right Locked QR Column -->
+        <div class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col items-center text-center justify-center">
+          <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Locked Amount UPI QR</p>
+          <div id="finalFeeDisplay" class="text-3xl font-extrabold text-slate-900 mt-1">₹0</div>
+          <p id="qrSubNote" class="text-[11px] text-slate-500 mt-0.5 mb-4">Payee: Manju Sharma</p>
+
+          <div id="qrcode" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"></div>
+
+          <a id="upiIntentBtn" href="#" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+            Pay via UPI App
+          </a>
+          <button type="button" onclick="copyUpiId()" id="copyUpiBtn" class="mt-2 w-full py-2 px-4 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+            Copy UPI ID: manjusharmadgg-3@okaxis
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // HARD-LOCKED PAYMENT & BACKEND CONSTANTS (Never read from URL parameters)
+    const UPI_ID = "manjusharmadgg-3@okaxis";
+    const PAYEE_NAME = "Manju Sharma";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwyciT7icgcj_l65XPXAm5QfTeO_zHuCf4J3ePTJvQinb9fplzYU2hKnCBrY6qNoG-P/exec";
+
+    // ALL 4 EXACT CHAPTER LISTS (Tier 1 = Short, Tier 2 = Standard, Tier 3 = Heavy)
+    const CHAPTERS_DB = {
+      "11": {
+        "core": [
+          { name: "1. Sets", tier: 1 },
+          { name: "2. Relations and Functions", tier: 2 },
+          { name: "3. Trigonometric Functions", tier: 3 },
+          { name: "4. Complex Numbers and Quadratic Equations", tier: 2 },
+          { name: "5. Linear Inequalities", tier: 1 },
+          { name: "6. Permutations and Combinations", tier: 3 },
+          { name: "7. Binomial Theorem", tier: 2 },
+          { name: "8. Sequences and Series", tier: 2 },
+          { name: "9. Straight Lines", tier: 2 },
+          { name: "10. Conic Sections", tier: 3 },
+          { name: "11. Introduction to Three Dimensional Geometry", tier: 1 },
+          { name: "12. Limits and Derivatives", tier: 3 },
+          { name: "13. Statistics", tier: 2 },
+          { name: "14. Probability", tier: 3 }
+        ],
+        "applied": [
+          { name: "1. Numbers", tier: 1 },
+          { name: "2. Indices and Logarithms", tier: 1 },
+          { name: "3. Quantitative Aptitude", tier: 2 },
+          { name: "4. Mensuration", tier: 2 },
+          { name: "5. Sets and Relations", tier: 1 },
+          { name: "6. Sequences and Series", tier: 2 },
+          { name: "7. Permutations and Combinations", tier: 3 },
+          { name: "8. Logical Reasoning", tier: 1 },
+          { name: "9. Functions", tier: 2 },
+          { name: "10. Limits and Continuity", tier: 3 },
+          { name: "11. Differentiation", tier: 3 },
+          { name: "12. Probability", tier: 3 },
+          { name: "13. Descriptive Statistics", tier: 2 },
+          { name: "14. Compound Interest and Annuity", tier: 2 },
+          { name: "15. Taxation", tier: 1 },
+          { name: "16. Utility Bills", tier: 1 },
+          { name: "17. Straight Line", tier: 2 },
+          { name: "18. Circle and Parabola", tier: 3 }
+        ]
+      },
+      "12": {
+        "core": [
+          { name: "1. Relations and Functions", tier: 2 },
+          { name: "2. Inverse Trigonometric Functions", tier: 1 },
+          { name: "3. Matrices", tier: 1 },
+          { name: "4. Determinants", tier: 2 },
+          { name: "5. Continuity and Differentiability", tier: 3 },
+          { name: "6. Application of Derivatives", tier: 3 },
+          { name: "7. Integrals", tier: 3 },
+          { name: "8. Application of Integrals", tier: 2 },
+          { name: "9. Differential Equations", tier: 2 },
+          { name: "10. Vector Algebra", tier: 2 },
+          { name: "11. Three Dimensional Geometry", tier: 2 },
+          { name: "12. Linear Programming", tier: 1 },
+          { name: "13. Probability", tier: 3 }
+        ],
+        "applied": [
+          { name: "1. Number Theory", tier: 1 },
+          { name: "2. Quantification and Numerical Applications", tier: 2 },
+          { name: "3. Numerical Inequalities and Linear Inequations", tier: 1 },
+          { name: "4. Matrices", tier: 1 },
+          { name: "5. Determinants", tier: 2 },
+          { name: "6. Differentiation", tier: 3 },
+          { name: "7. Application of Derivatives", tier: 3 },
+          { name: "8. Integration and Its Applications", tier: 3 },
+          { name: "9. Differential Equations and Modelling", tier: 2 },
+          { name: "10. Probability Distribution", tier: 3 },
+          { name: "11. Inferential Statistics", tier: 2 },
+          { name: "12. Time Based Data", tier: 1 },
+          { name: "13. Financial Mathematics", tier: 2 },
+          { name: "14. Linear Programming", tier: 1 }
+        ]
+      }
+    };
+
+    const TIER_META = {
+      1: { label: "Short", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      2: { label: "Standard", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+      3: { label: "Heavy", badge: "bg-rose-50 text-rose-700 border-rose-200" }
+    };
+
+    // READ ALLOWED URL PARAMETERS (No UPI parameter is ever read)
+    const params = new URLSearchParams(window.location.search);
+    const paramClass = params.get("class") === "11" ? "11" : "12";
+    const paramSubject = params.get("subject") === "applied" ? "applied" : "core";
+    const paramStudent = (params.get("student") || "").trim();
+    const paramFee = Number(params.get("fee"));
+    const paramNote = (params.get("note") || "").trim();
+    const paramChaptersOn = params.get("chapters") === "on";
+    const tierRates = {
+      1: Number(params.get("r1")) > 0 ? Number(params.get("r1")) : 1200,
+      2: Number(params.get("r2")) > 0 ? Number(params.get("r2")) : 1800,
+      3: Number(params.get("r3")) > 0 ? Number(params.get("r3")) : 2500
+    };
+
+    let currentAmount = 0;
+    let activePlanLabel = "Standard Joining-Month Plan";
+    let uploadedFileData = "";
+    let uploadedFileName = "";
+    let uploadedFileType = "";
+
+    function initPage() {
+      const header = document.getElementById("pageHeader");
+      const title = document.getElementById("pageTitle");
+      const subjLabel = paramSubject === "core" ? "Core Mathematics (041)" : "Applied Mathematics (241)";
+
+      if (paramClass === "11") {
+        header.className = "px-6 py-5 text-white bg-indigo-700";
+        title.textContent = `Class 11th – ${subjLabel}`;
+        document.getElementById("c11RecoveryBox").classList.remove("hidden");
+      } else {
+        header.className = "px-6 py-5 text-white bg-emerald-700";
+        title.textContent = `Class 12th – ${subjLabel}`;
+      }
+
+      if (paramStudent) {
+        document.getElementById("pStudentName").value = paramStudent;
+      }
+
+      if (paramChaptersOn) {
+        activePlanLabel = "Custom Chapter-Wise Pack";
+        document.getElementById("chapterSelectBox").classList.remove("hidden");
+        document.getElementById("offerBadge").classList.remove("hidden");
+        document.getElementById("offerBadge").textContent = "Chapter-Wise Option Enabled";
+        renderChapters();
+      } else if (paramFee > 0) {
+        activePlanLabel = paramNote || "Approved Custom Fee Offer";
+        document.getElementById("customOfferBanner").classList.remove("hidden");
+        document.getElementById("offerBadge").classList.remove("hidden");
+        document.getElementById("offerBadge").textContent = "Approved Custom Offer";
+        document.getElementById("customOfferTitle").textContent = activePlanLabel;
+        document.getElementById("customOfferAmt").textContent = `₹${paramFee.toLocaleString("en-IN")}`;
+        currentAmount = paramFee;
+        refreshQR();
+      } else {
+        document.getElementById("standardPlanBox").classList.remove("hidden");
+        recalcStandardFee();
+      }
+    }
+
+    function renderChapters() {
+      const list = CHAPTERS_DB[paramClass][paramSubject];
+      const subjShort = paramSubject === "core" ? "Core Math (041)" : "Applied Math (241)";
+      document.getElementById("chapterBoxTitle").textContent = `Select Class ${paramClass} ${subjShort} Chapters`;
+      document.getElementById("legR1").textContent = `₹${tierRates[1].toLocaleString("en-IN")}`;
+      document.getElementById("legR2").textContent = `₹${tierRates[2].toLocaleString("en-IN")}`;
+      document.getElementById("legR3").textContent = `₹${tierRates[3].toLocaleString("en-IN")}`;
+
+      document.getElementById("chapterListGrid").innerHTML = list.map(ch => {
+        const meta = TIER_META[ch.tier];
+        const price = tierRates[ch.tier];
+        return `
+          <label class="flex items-center justify-between gap-2 p-2.5 bg-white border border-slate-200 rounded-lg text-xs cursor-pointer hover:border-slate-400">
+            <span class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" class="ch-checkbox h-4 w-4 accent-slate-900 cursor-pointer shrink-0" value="${ch.name}" data-price="${price}" onchange="recalcChapterFee()" />
+              <span class="font-medium text-slate-800 truncate">${ch.name}</span>
+            </span>
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${meta.badge}">${meta.label}</span>
+              <span class="font-bold text-slate-900">₹${price.toLocaleString("en-IN")}</span>
+            </span>
+          </label>
+        `;
+      }).join("");
+
+      recalcChapterFee();
+    }
+
+    function selectAllChapters(state) {
+      document.querySelectorAll(".ch-checkbox").forEach(cb => cb.checked = state);
+      recalcChapterFee();
+    }
+
+    function recalcChapterFee() {
+      const checked = Array.from(document.querySelectorAll(".ch-checkbox:checked"));
+      const count = checked.length;
+      currentAmount = checked.reduce((sum, cb) => sum + Number(cb.dataset.price), 0);
+      document.getElementById("chapterCountBadge").textContent = `${count} Selected`;
+      document.getElementById("qrSubNote").textContent = count > 0
+        ? `Total for ${count} selected chapter${count > 1 ? "s" : ""}`
+        : "Select at least 1 chapter to generate QR";
+      refreshQR();
+    }
+
+    function recalcStandardFee() {
+      const select = document.getElementById("joiningMonth");
+      const [base, months, desc] = select.value.split("|");
+      let total = Number(base);
+      const recoveryChecked = paramClass === "11" && document.getElementById("recoveryToggle").checked;
+      if (recoveryChecked) total += 4500;
+      const monthName = select.options[select.selectedIndex].text.split(" – ")[0];
+      activePlanLabel = recoveryChecked ? `${monthName} + G11 Recovery Pack` : `${monthName} One-Time Plan`;
+      document.getElementById("monthInfo").textContent = `${months} • ${desc}`;
+      document.getElementById("qrSubNote").textContent = "Payee: Manju Sharma";
+      currentAmount = total;
+      refreshQR();
+    }
+
+    function refreshQR() {
+      document.getElementById("finalFeeDisplay").textContent = `₹${Number(currentAmount).toLocaleString("en-IN")}`;
+      const student = document.getElementById("pStudentName").value.trim() || "Student";
+      const upiUrl = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${currentAmount}&cu=INR&tn=${encodeURIComponent("Class" + paramClass + "-" + student)}`;
+      document.getElementById("upiIntentBtn").href = upiUrl;
+
+      const qrDiv = document.getElementById("qrcode");
+      qrDiv.innerHTML = "";
+      if (currentAmount > 0) {
+        new QRCode(qrDiv, { text: upiUrl, width: 175, height: 175 });
+      } else {
+        qrDiv.innerHTML = `<div class="w-[175px] h-[175px] flex items-center justify-center text-xs text-slate-400">Select a chapter to generate QR</div>`;
+      }
+    }
+
+    function copyUpiId() {
+      navigator.clipboard.writeText(UPI_ID);
+      const btn = document.getElementById("copyUpiBtn");
+      btn.textContent = "UPI ID Copied!";
+      setTimeout(() => (btn.textContent = `Copy UPI ID: ${UPI_ID}`), 1400);
+    }
+
+    function handleScreenshot(input) {
+      const file = input.files[0];
+      const img = document.getElementById("pPreviewImg");
+      if (!file) {
+        uploadedFileData = "";
+        uploadedFileName = "";
+        uploadedFileType = "";
+        img.classList.add("hidden");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Please upload a screenshot smaller than 5 MB.");
+        input.value = "";
+        return;
+      }
+      uploadedFileName = file.name;
+      uploadedFileType = file.type || "image/png";
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target.result;
+        img.src = result;
+        img.classList.remove("hidden");
+        uploadedFileData = result.includes(",") ? result.split(",")[1] : result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleSubmitBtn() {
+      const checked = document.getElementById("policyCheck").checked;
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = !checked;
+      btn.className = checked
+        ? "w-full py-3 rounded-xl font-bold text-white bg-slate-900 hover:bg-slate-800 cursor-pointer transition"
+        : "w-full py-3 rounded-xl font-bold text-white bg-slate-400 cursor-not-allowed transition";
+    }
+
+    document.getElementById("admissionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusBox = document.getElementById("statusBox");
+      const btn = document.getElementById("submitBtn");
+
+      if (currentAmount <= 0) {
+        statusBox.className = "text-xs p-3.5 rounded-xl font-medium bg-amber-50 border border-amber-200 text-amber-900";
+        statusBox.textContent = "Please select at least one chapter before submitting.";
+        statusBox.classList.remove("hidden");
+        return;
+      }
+
+      if (!uploadedFileData) {
+        statusBox.className = "text-xs p-3.5 rounded-xl font-medium bg-amber-50 border border-amber-200 text-amber-900";
+        statusBox.textContent = "Please attach your payment screenshot before submitting.";
+        statusBox.classList.remove("hidden");
+        return;
+      }
+
+      const selectedChapters = paramChaptersOn
+        ? Array.from(document.querySelectorAll(".ch-checkbox:checked")).map(c => `${c.value} (₹${c.dataset.price})`).join(", ")
+        : "";
+
+      const payload = {
+        studentName: document.getElementById("pStudentName").value.trim(),
+        studentClass: `Class ${paramClass} (${paramSubject === "core" ? "Core Math 041" : "Applied Math 241"})`,
+        phone: document.getElementById("pPhone").value.trim(),
+        plan: selectedChapters ? `${activePlanLabel}: ${selectedChapters}` : activePlanLabel,
+        finalFee: currentAmount,
+        utr: document.getElementById("pUtr").value.trim(),
+        fileData: uploadedFileData,
+        fileName: uploadedFileName,
+        fileType: uploadedFileType
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      statusBox.classList.add("hidden");
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        statusBox.className = "text-xs p-3.5 rounded-xl font-medium bg-emerald-50 border border-emerald-200 text-emerald-800";
+        statusBox.textContent = "Admission details and payment screenshot submitted successfully! We will verify your payment and confirm your batch on WhatsApp.";
+        statusBox.classList.remove("hidden");
+        btn.textContent = "Submitted";
+      } catch (err) {
+        statusBox.className = "text-xs p-3.5 rounded-xl font-medium bg-red-50 border border-red-200 text-red-800";
+        statusBox.textContent = "Network error while submitting. Please check your internet connection and try again.";
+        statusBox.classList.remove("hidden");
+        btn.disabled = false;
+        btn.textContent = "Submit Admission & Payment Details";
+      }
+    });
+
+    initPage();
+  </script>
+</body>
+</html>
