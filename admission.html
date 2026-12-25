@@ -136,7 +136,7 @@
             <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider">Study Offers &amp; Bonuses Tab</h3>
-                <p class="text-[11px] text-amber-300 mt-0.5">Valid for this admission link</p>
+                <p id="pOfferValidityText" class="text-[11px] text-amber-300 mt-0.5">Valid for this admission link</p>
               </div>
               <button type="button" id="claimOfferBtn" onclick="toggleClaimOffer()" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">Apply Offer</button>
             </div>
@@ -282,9 +282,9 @@
     ];
 
     const COUPONS = [
-      { code: "DEC5000", type: "flat", value: 5000, min: 15000 },
-      { code: "VED2000", type: "flat", value: 2000, min: 5000 },
-      { code: "EARLY10", type: "percent", value: 10, min: 10000 }
+      { code: "DEC5000", type: "flat", value: 5000, min: 15000, expiry: "2026-12-31" },
+      { code: "VED2000", type: "flat", value: 2000, min: 5000, expiry: "2026-12-31" },
+      { code: "EARLY10", type: "percent", value: 10, min: 10000, expiry: "2026-12-31" }
     ];
 
     const CHAPTERS_DB = {
@@ -333,6 +333,25 @@
     };
 
     const params = new URLSearchParams(window.location.search);
+
+    // --- LINK EXPIRY CHECK (?exp=YYYY-MM-DD) ---
+    const expParam = params.get("exp");
+    if (expParam && new Date() > new Date(`${expParam}T23:59:59+05:30`)) {
+      document.body.innerHTML = `
+        <div class="min-h-screen flex items-center justify-center bg-slate-100 p-4">
+          <div class="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-sm p-6 text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl font-bold">!</div>
+            <h1 class="text-xl font-bold text-slate-900">Admission Link Expired</h1>
+            <p class="text-sm text-slate-600">
+              This personalized link expired on <strong>${expParam}</strong>.
+              Please contact <strong>Mathematics by Ved Sir</strong> on WhatsApp for a fresh link.
+            </p>
+          </div>
+        </div>
+      `;
+      throw new Error("Link expired");
+    }
+
     let currentClass = params.get("class") === "11" ? "11" : "12";
     let currentSubject = params.get("subject") === "applied" ? "applied" : "core";
     const chaptersMode = params.get("chapters") === "on";
@@ -364,6 +383,10 @@
       document.getElementById("classSelect").value = currentClass;
       document.getElementById("subjectSelect").value = currentSubject;
       if (params.get("student")) document.getElementById("pStudentName").value = params.get("student");
+
+      if (expParam) {
+        document.getElementById("pOfferValidityText").textContent = `Valid till ${expParam}`;
+      }
 
       document.getElementById("pHeader").className = currentClass === "11"
         ? "px-6 py-5 text-white bg-indigo-700 flex flex-wrap items-center justify-between gap-2"
@@ -472,20 +495,38 @@
       `).join("");
     }
 
+    // --- COUPON EXPIRY CHECK (?cexp=YYYY-MM-DD) ---
     function applyParentCoupon() {
       const code = document.getElementById("pCouponInput").value.trim().toUpperCase();
       const base = getBaseFee();
       const found = COUPONS.find(c => c.code === code);
       const msg = document.getElementById("pCouponMsg");
       msg.classList.remove("hidden");
+
+      const cpnExpiryStr = params.get("cexp") || (found && found.expiry);
+      const isExpired = cpnExpiryStr && new Date() > new Date(`${cpnExpiryStr}T23:59:59+05:30`);
+
       if (!found) {
-        appliedCoupon = null; msg.className = "text-xs font-semibold text-red-600"; msg.textContent = "Invalid coupon code.";
+        appliedCoupon = null;
+        msg.className = "text-xs font-semibold text-red-600";
+        msg.textContent = "Invalid coupon code.";
+        document.getElementById("removeCpnBtn").classList.add("hidden");
+      } else if (isExpired) {
+        appliedCoupon = null;
+        msg.className = "text-xs font-semibold text-red-600";
+        msg.textContent = `Coupon ${found.code} expired on ${cpnExpiryStr}.`;
         document.getElementById("removeCpnBtn").classList.add("hidden");
       } else if (base < found.min) {
-        appliedCoupon = null; msg.className = "text-xs font-semibold text-amber-700"; msg.textContent = `Minimum fee of ₹${found.min.toLocaleString("en-IN")} required for ${found.code}.`;
+        appliedCoupon = null;
+        msg.className = "text-xs font-semibold text-amber-700";
+        msg.textContent = `Minimum fee of ₹${found.min.toLocaleString("en-IN")} required for ${found.code}.`;
         document.getElementById("removeCpnBtn").classList.add("hidden");
       } else {
-        appliedCoupon = found; msg.className = "text-xs font-semibold text-emerald-700"; msg.textContent = `Coupon ${found.code} applied!`;
+        appliedCoupon = found;
+        msg.className = "text-xs font-semibold text-emerald-700";
+        msg.textContent = cpnExpiryStr
+          ? `Coupon ${found.code} applied! (Valid till ${cpnExpiryStr})`
+          : `Coupon ${found.code} applied!`;
         document.getElementById("removeCpnBtn").classList.remove("hidden");
       }
       recalcTotal();
