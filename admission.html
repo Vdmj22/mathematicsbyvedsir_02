@@ -209,9 +209,35 @@
             Copy UPI ID: manjusharmadgg-3@okaxis
           </button>
           <p class="text-[11px] text-slate-500 mt-2">Payee: <strong>Manju Sharma</strong></p>
+          <p class="text-[10px] text-emerald-700 font-semibold mt-0.5">
+            MSME Registered • UDYAM-UP-28-0212233
+          </p>
         </div>
       </form>
     </div>
+
+    <!-- UDYAM REGISTERED ENTERPRISE TRUST FOOTER -->
+    <footer class="mt-4 bg-white border border-slate-200 rounded-2xl p-4 text-center text-xs text-slate-600 shadow-sm">
+      <div class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full font-bold text-[11px] mb-2">
+        <span>✓</span> Govt. Registered MSME (Udyam)
+      </div>
+      <p class="font-semibold text-slate-800">
+        Mathematics by Ved Sir <span class="font-normal text-slate-500">• A unit of Sri Omm Education Hub</span>
+      </p>
+      <p class="mt-0.5 text-[11px] text-slate-600">
+        Registered Enterprise: <strong>Manju Sharma</strong> &nbsp;|&nbsp; Udyam No.: <strong class="font-mono">UDYAM-UP-28-0212233</strong>
+      </p>
+      <p class="mt-1 text-[11px] text-slate-500">
+        Techzone IV, Noida Extension, Gautam Buddha Nagar, UP – 201306
+      </p>
+      <p class="mt-1 text-[11px] text-slate-500">
+        Support: <a href="tel:9109057475" class="underline hover:text-slate-800">9109057475</a> •
+        <a href="mailto:mathbyved@gmail.com" class="underline hover:text-slate-800">mathbyved@gmail.com</a>
+      </p>
+      <p class="mt-2 text-[10px] text-slate-400">
+        All UPI fee payments are collected in the registered proprietor's account (Manju Sharma).
+      </p>
+    </footer>
   </main>
 
   <!-- Sticky Bottom Price Bar -->
@@ -243,6 +269,7 @@
         <div>
           <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">Admission Submitted</p>
           <h2 class="text-lg font-bold">Mathematics by Ved Sir – Receipt</h2>
+          <p class="text-[10px] text-slate-300 mt-0.5">A unit of Sri Omm Education Hub • UDYAM-UP-28-0212233</p>
         </div>
         <span id="rcptId" class="font-mono text-xs bg-slate-800 px-2.5 py-1 rounded-lg">MVS-2026-0000</span>
       </div>
@@ -258,6 +285,9 @@
           <span>Amount Paid</span>
           <span id="rcptAmt">₹0</span>
         </div>
+        <p class="text-[10px] text-slate-500 bg-emerald-50 p-2 rounded-lg border border-emerald-200">
+          <strong>Registered Enterprise:</strong> Manju Sharma (Prop.) • Udyam Reg.: <span class="font-mono">UDYAM-UP-28-0212233</span> • Techzone IV, Noida Extension, UP – 201306
+        </p>
         <p class="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
           <strong>7-Day Refund Policy:</strong> No refund after 7 calendar days from payment/enrollment. A copy of this receipt has been sent to your registered email address.
         </p>
@@ -346,6 +376,9 @@
               This personalized link expired on <strong>${expParam}</strong>.
               Please contact <strong>Mathematics by Ved Sir</strong> on WhatsApp for a fresh link.
             </p>
+            <a href="https://wa.me/919109057475" class="inline-block px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+              Message on WhatsApp
+            </a>
           </div>
         </div>
       `;
@@ -684,7 +717,7 @@
         await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
         status.className = "text-xs p-3 rounded-xl font-medium text-center bg-emerald-50 text-emerald-800 border border-emerald-200";
