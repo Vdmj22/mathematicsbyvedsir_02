@@ -36,7 +36,7 @@
           <div id="pOfferBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-sm text-amber-950">
             <div class="font-bold flex items-center justify-between gap-2">
               <span id="pOfferTitle">Approved Custom Fee Offer</span>
-              <span id="pOfferAmt" class="text-base shrink-0">₹30,000</span>
+              <span id="pOfferAmt" class="text-base shrink-0">₹0</span>
             </div>
             <p class="text-xs text-amber-800 mt-1">This link has locked your agreed fee. Complete the details and payment below.</p>
           </div>
@@ -44,14 +44,14 @@
           <!-- Class & Stream Selector (Shown in Mode A only) -->
           <div id="classStreamBox" class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Class</label>
+              <label for="classSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">Class</label>
               <select id="classSelect" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
                 <option value="11">Class 11th</option>
                 <option value="12" selected>Class 12th</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Stream</label>
+              <label for="subjectSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">Stream</label>
               <select id="subjectSelect" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
                 <option value="core" selected>Core Mathematics (041)</option>
                 <option value="applied">Applied Mathematics (241)</option>
@@ -64,32 +64,32 @@
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Student &amp; Parent Details</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Student Full Name *</label>
-                <input id="pStudentName" type="text" required placeholder="Full Name" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+                <label for="pStudentName" class="block text-[11px] font-semibold text-slate-600 mb-1">Student Full Name *</label>
+                <input id="pStudentName" type="text" required placeholder="Full Name" oninput="recalcTotal()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">School Name *</label>
+                <label for="pSchoolName" class="block text-[11px] font-semibold text-slate-600 mb-1">School Name *</label>
                 <input id="pSchoolName" type="text" required placeholder="e.g., DPS Noida" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Student Mobile No. *</label>
+                <label for="pChildMobile" class="block text-[11px] font-semibold text-slate-600 mb-1">Student Mobile No. *</label>
                 <input id="pChildMobile" type="tel" required pattern="[0-9]{10}" placeholder="10-digit mobile" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Parent WhatsApp No. *</label>
+                <label for="pParentPhone" class="block text-[11px] font-semibold text-slate-600 mb-1">Parent WhatsApp No. *</label>
                 <input id="pParentPhone" type="tel" required pattern="[0-9]{10}" placeholder="10-digit WhatsApp" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Student Email ID *</label>
+                <label for="pStudentEmail" class="block text-[11px] font-semibold text-slate-600 mb-1">Student Email ID *</label>
                 <input id="pStudentEmail" type="email" required placeholder="student@gmail.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Parent Email ID * (for receipt)</label>
+                <label for="pParentEmail" class="block text-[11px] font-semibold text-slate-600 mb-1">Parent Email ID * (for receipt)</label>
                 <input id="pParentEmail" type="email" required placeholder="parent@gmail.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
               </div>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">School ID Card <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <label for="pSchoolIdFile" class="block text-[11px] font-semibold text-slate-600 mb-1">School ID Card <span class="text-slate-400 font-normal">(Optional)</span></label>
               <input id="pSchoolIdFile" type="file" accept="image/*" onchange="previewImg(this, 'schoolIdPreview')" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 file:font-semibold" />
               <img id="schoolIdPreview" class="hidden mt-2 w-24 h-16 object-cover rounded-lg border border-slate-300" alt="ID Preview" />
             </div>
@@ -97,7 +97,7 @@
 
           <!-- Mode A: Fixed Joining Month -->
           <div id="pFixedBox" class="hidden">
-            <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Joining Month Plan</label>
+            <label for="pMonthSelect" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Joining Month Plan</label>
             <select id="pMonthSelect" onchange="recalcTotal()" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white">
               <option value="36000">April (Full Session – ₹36,000)</option>
               <option value="32400">May (₹32,400)</option>
@@ -146,7 +146,7 @@
 
           <!-- Coupon Code Box -->
           <div class="border border-emerald-200 bg-emerald-50/50 rounded-xl p-4 space-y-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900">Have a Coupon Code?</label>
+            <label for="pCouponInput" class="block text-xs font-bold uppercase tracking-wider text-emerald-900">Have a Coupon Code?</label>
             <div class="flex gap-2">
               <input id="pCouponInput" type="text" placeholder="Enter coupon code" class="flex-1 px-3 py-2 bg-white border border-emerald-300 rounded-lg text-sm font-mono uppercase font-bold" />
               <button type="button" onclick="applyParentCoupon()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg cursor-pointer">Apply</button>
@@ -157,11 +157,11 @@
 
           <!-- 7-Day Refund Policy -->
           <div class="border border-rose-200 rounded-xl p-3.5 text-xs text-slate-700 bg-rose-50/40 space-y-1">
-            <p class="font-bold text-rose-900">Admission, Chapter Selection &amp; 7-Day Refund Policy</p>
+            <p id="policyHeading" class="font-bold text-rose-900">Admission &amp; 7-Day Refund Policy</p>
             <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-slate-600">
               <li><strong>No Refund After 7 Days:</strong> Refund requests after 7 calendar days from payment/enrollment will not be entertained.</li>
               <li><strong>Within 7 Days:</strong> Written requests are reviewed after deducting proportionate fees for attended classes and delivered study material.</li>
-              <li><strong>Chapter Transparency:</strong> Only <strong>Required (Locked)</strong> or <strong>Included</strong> chapters are covered; <strong>Skipped</strong> chapters are excluded and recorded.</li>
+              <li id="chapterPolicyBullet" class="hidden"><strong>Chapter Transparency:</strong> Only <strong>Required (Locked)</strong> or <strong>Included</strong> chapters are covered; <strong>Skipped</strong> chapters are excluded and recorded.</li>
               <li>Published prior to payment per <em>Consumer Protection (E-Commerce) Rules, 2020</em> (India).</li>
             </ul>
           </div>
@@ -169,11 +169,11 @@
           <!-- UTR & Screenshot -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">12-Digit UPI UTR / Ref ID *</label>
+              <label for="pUtr" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">12-Digit UPI UTR / Ref ID *</label>
               <input id="pUtr" type="text" required placeholder="e.g., 435612345678" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Payment Screenshot</label>
+              <label for="pPayFile" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Payment Screenshot</label>
               <input id="pPayFile" type="file" accept="image/*" onchange="previewImg(this, 'payPreview')" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 file:font-semibold" />
               <img id="payPreview" class="hidden mt-2 w-24 h-24 object-cover rounded-lg border border-slate-300" alt="Payment Preview" />
             </div>
@@ -181,7 +181,7 @@
 
           <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer bg-slate-50 p-3 rounded-xl border border-slate-200">
             <input id="pPolicyCheck" type="checkbox" onchange="updateSubmitState()" class="mt-0.5 h-4 w-4 accent-slate-900" />
-            <span>I confirm I have reviewed every chapter above and agree to the <strong>7-Day Refund Policy (no refund after 7 days)</strong> of Mathematics by Ved Sir.</span>
+            <span id="policyCheckboxText">I have reviewed the approved fee plan and agree to the <strong>7-Day Refund Policy (no refund after 7 days)</strong> of Mathematics by Ved Sir.</span>
           </label>
 
           <p id="pSubmitHint" class="hidden text-[11px] text-rose-700 font-semibold text-center bg-rose-50 border border-rose-200 rounded-lg py-2 px-3"></p>
@@ -425,6 +425,15 @@
         ? "px-6 py-5 text-white bg-indigo-700 flex flex-wrap items-center justify-between gap-2"
         : "px-6 py-5 text-white bg-emerald-700 flex flex-wrap items-center justify-between gap-2";
       updateTitle();
+
+      // Context-aware policy heading, bullet & checkbox text
+      document.getElementById("policyHeading").textContent = mode === "chapters"
+        ? "Admission, Chapter Selection & 7-Day Refund Policy"
+        : "Admission & 7-Day Refund Policy";
+      document.getElementById("chapterPolicyBullet").classList.toggle("hidden", mode !== "chapters");
+      document.getElementById("policyCheckboxText").innerHTML = mode === "chapters"
+        ? `I confirm I have reviewed every chapter above and agree to the <strong>7-Day Refund Policy (no refund after 7 days)</strong> of Mathematics by Ved Sir.`
+        : `I have reviewed the approved fee plan and agree to the <strong>7-Day Refund Policy (no refund after 7 days)</strong> of Mathematics by Ved Sir.`;
 
       const badge = document.getElementById("pModeBadge");
       document.getElementById("classStreamBox").classList.toggle("hidden", mode !== "fixed");
